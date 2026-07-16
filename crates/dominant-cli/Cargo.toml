@@ -1,0 +1,13 @@
+[package]
+name = "dominant-cli"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+dominant-core = { path = "../dominant-core" }
+dominant-inference = { path = "../dominant-inference" }
+dominant-search = { path = "../dominant-search" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+env_logger = { workspace = true }
+log = { workspace = true }

@@ -1,0 +1,36 @@
+[package]
+name = "dominant-search"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+dominant-core = { path = "../dominant-core" }
+dominant-inference = { path = "../dominant-inference" }
+rand = { workspace = true }
+smallvec = { workspace = true }
+thiserror = { workspace = true }
+rayon = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+log = { workspace = true }
+tiny_http = "0.12"
+
+[dev-dependencies]
+proptest = { workspace = true }
+criterion = { workspace = true }
+
+[[bench]]
+name = "search_bench"
+harness = false
+
+[[bin]]
+name = "egd_generator"
+path = "src/bin/egd_generator.rs"
+
+[[bin]]
+name = "book_generator"
+path = "src/bin/book_generator.rs"
+
+[[bin]]
+name = "server"
+path = "src/bin/server.rs"

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dominant — Domino Analysis Engine</title>
+    <meta name="description" content="Dominant: The strongest computational engine for imperfect-information dominoes. Play, analyze, and explore belief states.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header__brand">
+                <div class="header__logo">
+                    <svg viewBox="0 0 32 32" width="32" height="32"><rect x="2" y="2" width="28" height="28" rx="6" fill="url(#logo-grad)" /><line x1="2" y1="16" x2="30" y2="16" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/><circle cx="10" cy="9" r="2.5" fill="white"/><circle cx="22" cy="9" r="2.5" fill="white"/><circle cx="10" cy="23" r="2.5" fill="white"/><circle cx="16" cy="23" r="2.5" fill="white"/><circle cx="22" cy="23" r="2.5" fill="white"/><defs><linearGradient id="logo-grad" x1="0" y1="0" x2="32" y2="32"><stop offset="0%" stop-color="#306D29"/><stop offset="100%" stop-color="#0D530E"/></linearGradient></defs></svg>
+                </div>
+                <h1 class="header__title">Dominant</h1>
+                <span class="header__badge">v0.1.0</span>
+            </div>
+            <nav class="header__nav">
+                <button class="nav-btn active" data-panel="play" id="nav-play">Play</button>
+                <button class="nav-btn" data-panel="analysis" id="nav-analysis">Analysis</button>
+                <button class="nav-btn" data-panel="belief" id="nav-belief">Belief State</button>
+                <button class="nav-btn" data-panel="setup" id="nav-setup">Setup & Helper</button>
+            </nav>
+            <div class="header__controls" style="display:flex; align-items:center; gap:16px;">
+                <div class="server-status" id="server-status-indicator" style="display:flex; align-items:center; gap:6px; font-size:0.8rem; padding:4px 8px; border-radius:12px; background:rgba(0,0,0,0.06); border:1px solid var(--border);">
+                    <span id="server-status-dot" style="width:8px; height:8px; border-radius:50%; background:#ef4444; display:inline-block; transition: background 0.3s ease;"></span>
+                    <span id="server-status-text" class="muted">MCTS Offline</span>
+                </div>
+                <button class="btn btn--outline" id="btn-new-game">New Game</button>
+                <button class="btn btn--primary" id="btn-ai-move">AI Move</button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main">
+            <!-- Sidebar: Players & Scores -->
+            <aside class="sidebar">
+                <div class="panel">
+                    <h3 class="panel__title">Players</h3>
+                    <div class="player-card" id="player-0">
+                        <div class="player-card__indicator active"></div>
+                        <div class="player-card__info">
+                            <span class="player-card__name">You (P0)</span>
+                            <span class="player-card__tiles" id="p0-count">7 tiles</span>
+                        </div>
+                        <span class="player-card__score" id="p0-score">0</span>
+                    </div>
+                    <div class="player-card" id="player-1">
+                        <div class="player-card__indicator"></div>
+                        <div class="player-card__info">
+                            <span class="player-card__name">AI (P1)</span>
+                            <span class="player-card__tiles" id="p1-count">7 tiles</span>
+                        </div>
+                        <div style="margin-right: 8px;">
+                            <select class="setup-select player-type-select" data-player="1" style="font-size:0.75rem; padding:2px 4px; height:auto; margin:0; border-color:var(--border);">
+                                <option value="ai">AI</option>
+                                <option value="manual">Manual</option>
+                            </select>
+                        </div>
+                        <span class="player-card__score" id="p1-score">0</span>
+                    </div>
+                    <div class="player-card" id="player-2">
+                        <div class="player-card__indicator"></div>
+                        <div class="player-card__info">
+                            <span class="player-card__name">Partner (P2)</span>
+                            <span class="player-card__tiles" id="p2-count">7 tiles</span>
+                        </div>
+                        <div style="margin-right: 8px;">
+                            <select class="setup-select player-type-select" data-player="2" style="font-size:0.75rem; padding:2px 4px; height:auto; margin:0; border-color:var(--border);">
+                                <option value="ai">AI</option>
+                                <option value="manual">Manual</option>
+                            </select>
+                        </div>
+                        <span class="player-card__score" id="p2-score">0</span>
+                    </div>
+                    <div class="player-card" id="player-3">
+                        <div class="player-card__indicator"></div>
+                        <div class="player-card__info">
+                            <span class="player-card__name">AI (P3)</span>
+                            <span class="player-card__tiles" id="p3-count">7 tiles</span>
+                        </div>
+                        <div style="margin-right: 8px;">
+                            <select class="setup-select player-type-select" data-player="3" style="font-size:0.75rem; padding:2px 4px; height:auto; margin:0; border-color:var(--border);">
+                                <option value="ai">AI</option>
+                                <option value="manual">Manual</option>
+                            </select>
+                        </div>
+                        <span class="player-card__score" id="p3-score">0</span>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3 class="panel__title">Game Info</h3>
+                    <div class="info-row"><span>Status</span><span class="badge badge--green" id="game-status">Ongoing</span></div>
+                    <div class="info-row"><span>Turn</span><span id="game-turn">Player 0</span></div>
+                    <div class="info-row"><span>Moves</span><span id="game-moves">0</span></div>
+                    <div class="info-row"><span>Board Ends</span><span id="game-ends">—</span></div>
+                </div>
+
+                <div class="panel">
+                    <h3 class="panel__title">Move History</h3>
+                    <div class="history-list" id="history-list"></div>
+                </div>
+            </aside>
+
+            <!-- Center: Board & Hand -->
+            <section class="center">
+                <!-- Play Panel -->
+                <div class="content-panel active" id="panel-play">
+                    <div class="board-container">
+                        <h3 class="section-title">Board</h3>
+                        <div class="board" id="board"></div>
+                    </div>
+                    <div class="hand-container">
+                        <h3 class="section-title" id="hand-title">Your Hand</h3>
+                        <div class="hand" id="hand"></div>
+                    </div>
+                    <div class="action-bar" id="action-bar"></div>
+
+                    <!-- Companion Registry Panel (Only visible in Companion Mode) -->
+                    <div id="companion-helper-panel" class="hidden" style="margin-top: 24px; padding: 20px; background: var(--bg-glass); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);">
+                        <h3 class="section-title" style="margin-bottom: 12px; font-size: 1.1rem; color: var(--accent-light);">Live Companion Assistant</h3>
+                        
+                        <!-- AI Recommendation Banner -->
+                        <div class="recommendation-banner" id="recommendation-banner" style="margin-bottom: 16px;">
+                            <div class="recommendation-banner__title">AI Recommendation</div>
+                            <div class="recommendation-banner__value" id="recommendation-value">No recommendation calculated yet.</div>
+                        </div>
+
+                        <!-- Live Action Tracker -->
+                        <div class="tracker-controls" id="companion-tracker-controls">
+                            <h4 class="setup-subtitle" style="margin: 0 0 6px 0; font-size: 0.9rem;">Register Live Play or Pass</h4>
+                            <p class="muted" style="margin-bottom:12px; font-size: 0.8rem;">Track what actually happened in your game. Current turn: <strong id="tracker-current-turn" style="color:var(--accent-light)">Player X</strong></p>
+                            
+                            <div class="tracker-form" style="display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap;">
+                                <div class="tracker-form__field">
+                                    <label class="setup-label">Action:
+                                        <select id="tracker-action-type" class="setup-select">
+                                            <option value="play">Play Tile</option>
+                                            <option value="pass">Pass Turn</option>
+                                        </select>
+                                    </label>
+                                </div>
+                                
+                                <div id="tracker-play-fields" class="tracker-form__row" style="display: flex; gap: 12px;">
+                                    <div class="tracker-form__field">
+                                        <label class="setup-label">Tile:
+                                            <select id="tracker-tile-select" class="setup-select"></select>
+                                        </label>
+                                    </div>
+                                    <div class="tracker-form__field">
+                                        <label class="setup-label">Side:
+                                            <select id="tracker-side-select" class="setup-select">
+                                                <option value="0">Left</option>
+                                                <option value="1">Right</option>
+                                                <option value="2">Initial (First Move)</option>
+                                            </select>
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <button class="btn btn--primary" id="btn-tracker-submit" style="height: 34px; margin: 0; padding: 0 16px;">Register Action</button>
+                            </div>
+                        </div>
+
+                        <!-- Server Offline Instructions (Only shown when server is offline) -->
+                        <div id="server-offline-banner" class="hidden" style="margin-top:16px; padding:12px; background:rgba(48, 109, 41, 0.08); border:1px solid rgba(48, 109, 41, 0.25); border-radius:var(--radius); font-size:0.8rem;">
+                            <span style="color:var(--accent-light); font-weight:700;">💡 Expert MCTS solver is offline.</span> Using local heuristics fallback.
+                            <div style="margin-top:8px;">
+                                To run the expert MCTS solver, run the following command in your terminal:
+                                <div style="display:flex; gap:8px; margin-top:4px; align-items:center;">
+                                    <code style="background:rgba(0,0,0,0.06); padding:4px 8px; border-radius:4px; font-family:var(--mono); font-size:0.75rem; flex-grow:1; border:1px solid var(--border);">cargo run --bin server</code>
+                                    <button class="btn" id="btn-copy-command" style="padding:2px 8px; font-size:0.75rem; height:24px;">Copy</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analysis Panel -->
+                <div class="content-panel" id="panel-analysis">
+                    <h3 class="section-title">Move Analysis</h3>
+                    <div class="analysis-grid" id="analysis-grid">
+                        <p class="muted">Play a move or click "AI Move" to see analysis.</p>
+                    </div>
+                </div>
+
+                <!-- Belief State Panel -->
+                <div class="content-panel" id="panel-belief">
+                    <h3 class="section-title">Tile Probability Matrix</h3>
+                    <p class="muted">Probability of each tile being in each player's hand, given observed plays and passes.</p>
+                    <div class="belief-matrix" id="belief-matrix"></div>
+                </div>
+
+                <!-- Setup & Helper Panel -->
+                <div class="content-panel" id="panel-setup">
+                    <h3 class="section-title">Manual Game Setup & Assistant</h3>
+                    <p class="muted">Use this to set up a real-world game. Choose your hand, track live plays/passes, and get real-time AI move recommendations.</p>
+                    
+                    <!-- Step 1: Hand Selector -->
+                    <div class="setup-section" id="setup-step-hand">
+                        <h4 class="setup-subtitle">1. Select your hand (Select exactly 7 tiles)</h4>
+                        <div class="tile-picker-grid" id="tile-picker-grid"></div>
+                        <div class="setup-selected-count" id="setup-selected-count">0 / 7 selected</div>
+                    </div>
+
+                    <!-- Step 2: Settings & Start -->
+                    <div class="setup-section" id="setup-step-start">
+                        <h4 class="setup-subtitle">2. Select starting player</h4>
+                        <div class="setup-options">
+                            <label class="setup-label">Starting Player:
+                                <select id="setup-start-player" class="setup-select">
+                                    <option value="0">P0 (You)</option>
+                                    <option value="1">P1 (AI)</option>
+                                    <option value="2">P2 (Partner)</option>
+                                    <option value="3">P3 (AI)</option>
+                                </select>
+                            </label>
+                            <button class="btn btn--primary" id="btn-start-manual" style="margin-left: 12px">Start Companion Mode</button>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <span>Dominant Engine — Uncertainty Reasoning for Imperfect-Information Dominoes</span>
+            <span class="footer__tech">Rust · ISMCTS · CSP · Bayesian Inference</span>
+        </footer>
+    </div>
+
+    <script src="engine.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+target/
+*.pdb
+*.exe
+.git/
+.gitignore
+.agents/
+*.md

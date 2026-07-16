@@ -1,0 +1,14 @@
+[package]
+name = "dominant-py"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "dominant"
+crate-type = ["cdylib"]
+
+[dependencies]
+dominant-core = { path = "../dominant-core" }
+dominant-inference = { path = "../dominant-inference" }
+dominant-search = { path = "../dominant-search" }
+pyo3 = { workspace = true }

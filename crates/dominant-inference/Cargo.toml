@@ -1,0 +1,14 @@
+[package]
+name = "dominant-inference"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+dominant-core = { path = "../dominant-core" }
+rand = { workspace = true }
+thiserror = { workspace = true }
+serde = { workspace = true }
+log = { workspace = true }
+
+[dev-dependencies]
+proptest = { workspace = true }
